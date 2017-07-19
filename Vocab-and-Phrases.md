@@ -20,6 +20,17 @@ vocab[:5]
 vocab.save(filename)
 vocab = VocabLoader.load(filename)
 ~~~~
+## Re-sorting
+The class `Vocab` has a method `sorted_by` accepting a `value` -- a function taking a word and returning a value to sort by. The method returns a new instance of `Vocab` with re-sorted keys. By default, the sorting value is constant, i.e. the new instance is a copy of the original.
+~~~~
+from functools import partial
+
+def frequency(word, vocab):
+    return vocab[word].freq
+    
+f = partial(frequency,vocab=vocab)
+vocab_sorted_by_freq = vocab.sorted_by(f)
+~~~~
 # Building a phrase object
 ~~~~
 from containers import PhraseBuilder
