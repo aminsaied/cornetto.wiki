@@ -24,9 +24,10 @@ from arxiv_processor import Prepare
 To prepare a dataframe with a given prefix, 
 ~~~~
 prefix = '14'
-df_proc = Prepare.from_dataframe(df, MSC(3), prefix)
+msc_3 = MSCLoader.load(3)
+df_proc = Prepare.from_dataframe(df, msc_3, prefix)
 ~~~~
-Note that we used `MSC(3)` to select only three-digit codes starting with '14'. Here is a snippet of `df_proc` in this case.
+Note that we used `msc_3` to select only three-digit codes starting with '14'. Here is a snippet of `df_proc` in this case.
 ~~~~
 	Abstract	                Code
 23	A projective surface S...	14J
@@ -35,9 +36,9 @@ Note that we used `MSC(3)` to select only three-digit codes starting with '14'. 
 54	Main change from v1 : ...	14F
 65	This paper deals with ...	14H
 ~~~~
-It is also possible to get all five-digit codes with prefix '14' by providing `MSC(5)`.
+It is also possible to get all five-digit codes with prefix '14' by providing `msc_5 = MSCLoader.load(5)`.
 ~~~~
-df_proc = Prepare.from_dataframe(df, MSC(5), prefix)
+df_proc = Prepare.from_dataframe(df, msc_5, prefix)
 ~~~~
 Here is a snippet of `df_proc` in this case.
 ~~~~
@@ -51,7 +52,7 @@ Here is a snippet of `df_proc` in this case.
 
 To prepare a dataframe with 2-digit codes we do not require a prefix:
 ~~~~
-df_proc = Prepare.from_dataframe(df, MSC(2))
+df_proc = Prepare.from_dataframe(df, msc_2)
 ~~~~
 Here is a snippet of `df_proc` in this case.
 ~~~~
