@@ -11,16 +11,16 @@ The idea now is to optimise the threshold value to maximise the F1 score. The `T
 
 ### Example
 To find the F1 maximising threshold we need:
-- `y_hat`: m by K array where m is the number of test examples, and K is the number of possible classes. That is, pred is the matrix whose i-th row is the probability vector corresponding the i-th instance in the dev set
+- `p_hat`: m by K array where m is the number of test examples, and K is the number of possible classes. That is, pred is the matrix whose i-th row is the probability vector corresponding the i-th instance in the dev set
 - `y`: m by K array where the i-th row corresponds to the true labels on instance i.
 
 Import the class.
 ~~~~
-from prediction import ThresholdPrediction
+from prediction import ThresholdPredictionSimple
 ~~~~
-We give it the prediction array.
+We will explain the 'simple' suffix in the below. We give it the prediction array.
 ~~~~
-threshold_prediction = ThresholdPrediction(y_hat)
+threshold_prediction = ThresholdPredictionSimple(p_hat)
 t = threshold_prediction.max_threshold(y, verbose=True) # t=0.24
 ~~~~
 With verbose set to `True` we will get a plot of the F1 score as a function of threshold.
@@ -29,3 +29,33 @@ With verbose set to `True` we will get a plot of the F1 score as a function of t
 ~~~~
 Max F1-score: 0.74, with threshold of 0.24
 ~~~~
+## Threshold vector
+While this example fleshes out the main idea behind selecting a threshold value to maximise F1 score, we actually apply a slight modification to the algorithm described (hence the 'Simple' suffix above!). Namely, instead of choosing a _single_ threshold parameter t and applying `[p0, p1, ...] > t`, we can actually maximise F1 score componentwise. In so doing we obtain a vector of threshold values [t0, t1, ...] and we apply,
+~~~~
+[p0, p1, ... ] > [t0, t1, ...]
+~~~~
+Here's how this is implemented in cornetto.
+~~~~
+from prediction import ThresholdPrediction
+
+msc_bank = MSC.load([...]) # load the desired MSC object (see containers)
+
+prediction = ThresholdPrediction(msc_bank)
+prediction.fit(p_hat, y)
+~~~~
+This will optimise for F1 score componentwise. The 'prediction' object now has a field 'threshold' which stores the vector of parameters.
+Example: if there were K=5 classes we might see the following.
+~~~~
+prediction.threshold = 
+array([ 0.36734694,  0.44897959,  0.20408163,  0.32653061,  0.36734694])
+~~~~
+and
+~~~~
+prediction.predict(p_hat) = 
+array([[1, 1, 0, ..., 0, 0, 1],
+       [0, 0, 0, ..., 1, 0, 0],
+       [0, 0, 0, ..., 0, 0, 0],
+       [0, 0, 1, ..., 0, 1, 1],
+       [0, 0, 0, ..., 0, 0, 0]])
+~~~~
+Note: there may be cases where the threshold value (or vector of values) that maximises F1 score will sometime be too high to make a single prediction on a given instance (if, perhaps, the model that made that prediction was particularly unsure about a given instance it may well assign low probabilities to every class). In that case, and to avoid assigning _no class_ the ThresholdPrediction simply selects the code with the maximum probability. Indeed, before the ThresholdPrediction class is `fit` to some data, this the the default behavior.
