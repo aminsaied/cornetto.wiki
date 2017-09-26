@@ -2,10 +2,10 @@ Each of our various models acts as follows:
 ~~~~
 model: math text  -->  probability vector
 ~~~~
-That is to say, our models return a probability vector `prob = [p0, p1, p2, ...]` where `prob[i]` represents the probability that the math text is in subject `i`. The Prediction class handles this probability vector and allows us to select appropriate MSC codes based on the model's output.
+That is to say, our models return a probability vector `p_hat = [p0, p1, p2, ...]` where `p_hat[i]` represents the probability that the math text is in subject `i`. The Prediction class handles this probability vector and allows us to select appropriate MSC codes based on the model's output.
 
 ## Threshold value and F1 score
-Ours is a [multilabel classification problem](https://en.wikipedia.org/wiki/Multi-label_classification), so our Prediction class needs to be able to select a variable number of classes to assign to a given text. The basic idea is to select a threshold value `t` between 0 and 1, for example, `t=0.5`. We then assign the MSC code `i` whenever `prob[i] > t = 0.5`. The obvious question is, what is the 'correct' threshold value to select? To answer that we use the F1 score - a measure of accuracy commonly used to evaluate machine learning models. Concretely, the F1 score is the harmonic mean of precision (if the model predicts class A, how likely is it to be correct) and recall (if the math text is of class A, how likely is the model to select it). The F1 score is a single real number evaluation of the model's performance.
+Ours is a [multilabel classification problem](https://en.wikipedia.org/wiki/Multi-label_classification), so our Prediction class needs to be able to select a variable number of classes to assign to a given text. The basic idea is to select a threshold value `t` between 0 and 1, for example, `t=0.5`. We then assign the MSC code `i` whenever `p_hat[i] > t = 0.5`. The obvious question is, what is the 'correct' threshold value to select? To answer that we use the F1 score - a measure of accuracy commonly used to evaluate machine learning models. Concretely, the F1 score is the harmonic mean of precision (if the model predicts class A, how likely is it to be correct) and recall (if the math text is of class A, how likely is the model to select it). The F1 score is a single real number evaluation of the model's performance.
 
 The idea now is to optimise the threshold value to maximise the F1 score. The `ThresholdPrediction` class takes care of this. Here is an example.
 
